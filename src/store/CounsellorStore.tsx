@@ -7,18 +7,16 @@ type CounsellorStore = {
   loading: boolean
   error: string | null
   fetchCounsellor: () => Promise<void>
+  hasFetched:boolean
 }
 
 export const useCounsellorStore = create<CounsellorStore>((set) => ({
   counsellors: [],
   loading: false,
   error: null,
+  hasFetched: false,
   fetchCounsellor: async () => {
     set({ loading: true, error: null })
-    // const token =
-    //   "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhc2h1MTFhdWd1c3RAZ21haWwuY29tIiwiaWF0IjoxNzU1NjMxMzMzLCJleHAiOjE3NTcxMDI1NjJ9.ObcaN7Byzd40FTXhSnKElfv3tnbkOcRygXQwbgvvrZY"
-    // const adminId = "ashu11august@gmail.com"
-
     try {
       const res = await axios.get<Counsellor[]>(
         `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/getAllCounsellors?adminId=${process.env.NEXT_PUBLIC_ADMIN_ID}`,
@@ -31,7 +29,7 @@ export const useCounsellorStore = create<CounsellorStore>((set) => ({
         }
       )
 
-      set({ counsellors: res.data, loading: false })
+      set({ counsellors: res.data, hasFetched:true, loading: false })
     } catch (err) {
       const message = axios.isAxiosError(err)
         ? err.response?.data?.message ?? err.message

@@ -1,12 +1,16 @@
 'use client'
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import {Header} from "@/components/ui/Header";
+import 'react-toastify/dist/ReactToastify.css';
+import React from "react";
+import { ToastContainer } from "react-toastify";
 import {useAuthStore} from "@/store/AuthStore"
 import { usePathname } from "next/navigation";
 import { useEffect} from "react";
 import {useRouter} from "next/navigation";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { AppSidebar } from "@/components/app-sidebar";
 
 
 const geistSans = Geist({
@@ -18,10 +22,6 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
-// export const metadata: Metadata = {
-//   title: "ProCounsel-Admin",
-//   description: "This is the amdin section of procounsel",
-// };
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -76,10 +76,35 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-gray-100`}
       >
-       {!hidepath &&   <Header/>}
-       <main className={hidepath?'pt-0':'pt-16'}>
-        {children}
+        
+        <ToastContainer
+         position="top-right"
+         autoClose={3000}
+         hideProgressBar={false}
+         newestOnTop={false}
+         closeOnClick
+         rtl={false}
+         pauseOnFocusLoss
+         draggable
+         pauseOnHover
+         theme="light"
+         toastStyle={{ zIndex: 99999 }}
+       />
+       {hidepath ? (
+        <main>
+          {children}
         </main>
+       ):(
+        <SidebarProvider  style={{ "--sidebar-width": "18rem" } as React.CSSProperties}>
+        <AppSidebar />
+
+        <main className={'pt-2 flex-1 min-w-0'}>
+          <SidebarTrigger />
+         {children}
+        </main>
+
+       </SidebarProvider>
+       )}
       </body>
     </html>
   );
